@@ -2,7 +2,6 @@ const $ = id => document.getElementById(id), rand = Math.random;
 // Decorations
 for (let i = 0; i < 70; i++) { const s = document.createElement('i'), d = 3 + rand() * 5; s.style.cssText = `left:${rand()*100}%;width:${d}px;height:${d}px;animation-duration:${7+rand()*10}s;animation-delay:-${rand()*15}s`; $('sky').append(s); }
 for (let i = 0; i < 18; i++) { const s = document.createElement('b'); s.textContent = '✦'; s.style.cssText = `left:${rand()*100}%;top:${rand()*60}%;animation-delay:-${rand()*2}s`; $('sky').append(s); }
-for (const x of ['left:1%', 'right:1%']) { const t = document.createElement('div'); t.className = 'tree'; t.style.cssText = x; $('sky').append(t); }
 for (let i = 0; i < 16; i++) { const l = document.createElement('i'); l.style.cssText = `color:${['#C41E3A','#FFD700','#2ee59d','#5bc8ff'][i%4]};animation-delay:-${i*.4}s`; $('lights').append(l); }
 
 // Public-domain carols as "note:beats", played by code
@@ -11,16 +10,23 @@ const SONGS = {
  'Silent Night': [90, 'G4:1.5 A4:.5 G4:1 E4:3 G4:1.5 A4:.5 G4:1 E4:3 D5:2 D5:1 B4:3 C5:2 C5:1 G4:3 A4:2 A4:1 C5:1.5 B4:.5 A4:1 G4:1.5 A4:.5 G4:1 E4:3 A4:2 A4:1 C5:1.5 B4:.5 A4:1 G4:1.5 A4:.5 G4:1 E4:3 D5:2 D5:1 F5:1.5 D5:.5 B4:1 C5:3 E5:3 C5:1 G4:1 E4:1 G4:1.5 F4:.5 D4:1 C4:6'],
  'We Wish You a Merry Christmas': [170, 'D4:1 G4:1 G4:.5 A4:.5 G4:.5 F#4:.5 E4:1 E4:1 E4:1 A4:1 A4:.5 B4:.5 A4:.5 G4:.5 F#4:1 D4:1 D4:1 B4:1 B4:.5 C5:.5 B4:.5 A4:.5 G4:1 E4:1 D4:.5 D4:.5 E4:1 A4:1 F#4:1 G4:3'],
  'Deck the Halls': [140, 'G5:1.5 F5:.5 E5:1 D5:1 C5:1 D5:1 E5:1 C5:1 D5:.5 E5:.5 F5:.5 D5:.5 E5:1.5 D5:.5 C5:1 B4:1 C5:2 G5:1.5 F5:.5 E5:1 D5:1 C5:1 D5:1 E5:1 C5:1 D5:.5 E5:.5 F5:.5 D5:.5 E5:1.5 D5:.5 C5:1 B4:1 C5:2'],
+ 'O Christmas Tree': [100, 'D4:1 G4:.75 G4:.25 G4:1 A4:1 B4:.75 B4:.25 B4:1.5 B4:.5 A4:.5 B4:.5 C5:1 F#4:1 A4:1 G4:2'],
+ 'Good King Wenceslas': [120, 'G4:1 G4:1 G4:1 A4:1 G4:1 G4:1 D4:2 E4:1 D4:1 E4:1 F#4:1 G4:2 G4:2'],
+ 'O Come All Ye Faithful': [100, 'G4:1 G4:2 D4:1 G4:1 A4:2 D4:2 B4:1 A4:1 B4:1 C5:1 B4:2 A4:1 G4:1 G4:2 F#4:1 E4:1 F#4:1 G4:1 A4:1 B4:1 F#4:2 E4:1.5 D4:.5 D4:4'],
  'Joy to the World': [110, 'C5:1 B4:.75 A4:.25 G4:1.5 F4:.5 E4:1 D4:1 C4:1.5 G4:.5 A4:1.5 A4:.5 B4:1.5 B4:.5 C5:3']
 };
 for (const n in SONGS) $('song').add(new Option(n));
 const freq = n => { const [, p, sharp, o] = n.match(/([A-G])(#?)(\d)/); return 440 * 2 ** (({C:-9,D:-7,E:-5,F:-4,G:-2,A:0,B:2}[p] + (sharp ? 1 : 0)) / 12 + (o - 4)); };
 
-let ac;
+let ac, ownSong;
 const audioCtx = () => { ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); return ac; };
 // Schedules the carol, looping until `len` seconds
 function music(len, outputs) {
   const g = audioCtx().createGain(); g.gain.value = $('vol').value; outputs.forEach(o => g.connect(o));
+  if ($('song').value === 'own' && ownSong) {
+    const src = ac.createBufferSource(); src.buffer = ownSong; src.loop = true; src.connect(g); src.start(); src.stop(ac.currentTime + len + .2);
+    return g;
+  }
   const [bpm, text] = SONGS[$('song').value], notes = text.split(' ').map(x => x.split(':'));
   let t = ac.currentTime + .1; const end = t + len;
   for (let i = 0; t < end; i++) {
@@ -48,6 +54,7 @@ function add(files) {
     const item = { el, url, video, name: f.name, size: f.size };
     el.onerror = () => { remove(item); status(`${f.name} can’t be opened in this browser. Try a JPG, PNG or MP4.`); };
     if (video) { el.playsInline = true; el.preload = 'auto'; }
+    el.addEventListener(video ? 'loadeddata' : 'load', () => idle());
     el.src = url; items.push(item);
   }
   render(); if (bad.length) status(`Skipped ${bad.join(', ')}. Limit is 50 MB per file, 200 MB in total, photos and videos only.`);
@@ -67,6 +74,7 @@ function render() {
   }));
   $('preview').disabled = $('make').disabled = !items.length;
   status(items.length ? `${items.length} item(s) ready.` : 'Add at least one photo or video to begin.');
+  idle();
 }
 $('files').onchange = e => { add(e.target.files); e.target.value = ''; };
 $('drop').ondragover = e => e.preventDefault();
@@ -75,11 +83,70 @@ $('drop').ondrop = e => { e.preventDefault(); add(e.dataTransfer.files); };
 // Drawing
 const cv = $('cv'), cx = cv.getContext('2d');
 const flakes = Array.from({ length: 110 }, () => [rand(), rand(), 1 + rand() * 4, .04 + rand() * .1]);
+const THEMES = {
+  classic: { name: 'Classic', bg: '#4a0712', text: '#FFD700', edge: '#4a0712' },
+  candy: { name: 'Candy cane', bg: '#8d1028', text: '#ffffff', edge: '#C41E3A' },
+  lights: { name: 'Party lights', bg: '#08261d', text: '#ffffff', edge: '#0B6E4F' },
+  night: { name: 'Silent night', bg: '#0b1436', text: '#dcebff', edge: '#1b2f6b' },
+  card: { name: 'Photo card', bg: '#274060', text: '#C41E3A', edge: '#ffffff' }
+};
+const STICKERS = ['🎅', '🎄', '⛄', '🎁', '⭐', '🦌', '🔔', '🍪', '❤️', '🕯️'];
+let theme = 'classic', sticker = null, placed = [];
+
 function size() { const s = +$('res').value, [w, h] = $('shape').value === 'v' ? [720, 1280] : [1280, 720]; cv.width = Math.round(w * s); cv.height = Math.round(h * s); }
-$('shape').onchange = $('res').onchange = () => { if (!busy) size(); };
+function frameArt(c, W, H, t, key) {
+  const u = Math.min(W, H);
+  c.save();
+  if (key === 'classic') {
+    c.strokeStyle = '#d9b23c'; c.lineWidth = u * .025; c.strokeRect(u*.035, u*.035, W - u*.07, H - u*.07);
+    c.lineWidth = u * .006; c.strokeRect(u*.065, u*.065, W - u*.13, H - u*.13);
+  } else if (key === 'candy') {
+    c.lineWidth = u * .06; c.strokeStyle = '#fff'; c.strokeRect(u*.03, u*.03, W - u*.06, H - u*.06);
+    c.strokeStyle = '#C41E3A'; c.setLineDash([u*.05, u*.05]); c.strokeRect(u*.03, u*.03, W - u*.06, H - u*.06);
+  } else if (key === 'lights') {
+    const colors = ['#ff4560', '#FFD700', '#2ee59d', '#5bc8ff'], gap = u * .11, m = u * .045;
+    const spots = [];
+    for (let x = m; x <= W - m; x += gap) spots.push([x, m], [x, H - m]);
+    for (let y = m + gap; y <= H - m - gap; y += gap) spots.push([m, y], [W - m, y]);
+    spots.forEach(([x, y], i) => { c.fillStyle = c.shadowColor = colors[i % 4]; c.shadowBlur = u * .04; c.globalAlpha = .55 + .45 * Math.abs(Math.sin(t * 3 + i)); c.beginPath(); c.arc(x, y, u * .018, 0, 7); c.fill(); });
+  } else if (key === 'night') {
+    c.strokeStyle = '#cfe0ff'; c.lineWidth = u * .008; c.strokeRect(u*.04, u*.04, W - u*.08, H - u*.08);
+    c.fillStyle = '#FFD700'; c.font = `${u * .09}px serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    for (const [x, y] of [[.1, u*.1], [.9, u*.1]]) c.fillText('✦', x * W, y);
+  } else {
+    const m = u * .05, bottom = H * .17;
+    c.fillStyle = '#fff'; c.fillRect(0, 0, W, m); c.fillRect(0, 0, m, H); c.fillRect(W - m, 0, m, H); c.fillRect(0, H - bottom, W, bottom);
+  }
+  c.restore();
+}
+function decorate(c, W, H, t, caption, key, framed) {
+  const th = THEMES[key], u = Math.min(W, H), fall = $('fall').value;
+  if (fall) {
+    c.save(); c.textAlign = 'center'; c.fillStyle = { snow: '#fffd', stars: '#FFD700', hearts: '#ff6b81' }[fall];
+    flakes.forEach(([x, y, r, v], i) => {
+      const px = (x + Math.sin(t + y*9) * .02) * W, py = ((y + t*v) % 1) * H, rad = r * u / 720;
+      if (fall === 'snow') { c.beginPath(); c.arc(px, py, rad, 0, 7); c.fill(); }
+      else if (i % 3 === 0) { c.font = `${rad * 6}px serif`; c.fillText(fall === 'stars' ? '✦' : '♥', px, py); }
+    });
+    c.restore();
+  }
+  if (framed) frameArt(c, W, H, t, key);
+  c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `${u * .15}px serif`; c.fillStyle = '#000';
+  for (const p of placed) c.fillText(p.s, p.x * W, p.y * H);
+  c.restore();
+  if (caption) {
+    const card = framed && key === 'card', fs = u * (card ? .075 : .1);
+    c.save(); c.font = `700 ${fs}px 'Mountains of Christmas', cursive`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    const lines = ['']; for (const word of caption.split(' ')) { const test = (lines.at(-1) + ' ' + word).trim(); if (c.measureText(test).width > W * .82 && lines.at(-1)) lines.push(word); else lines[lines.length-1] = test; }
+    c.lineWidth = fs * .18; c.strokeStyle = th.edge; c.lineJoin = 'round'; c.fillStyle = th.text;
+    const base = card ? H * .915 + (lines.length - 1) * fs * .55 : H * .82;
+    lines.forEach((l, i) => { const y = base - (lines.length - 1 - i) * fs * 1.1; c.strokeText(l, W/2, y, W*.86); c.fillText(l, W/2, y, W*.86); });
+    c.restore();
+  }
+}
 function draw(el, p, t, dur, caption) {
-  const W = cv.width, H = cv.height, w = el.videoWidth || el.naturalWidth, h = el.videoHeight || el.naturalHeight;
-  cx.fillStyle = '#08261d'; cx.fillRect(0, 0, W, H);
+  const W = cv.width, H = cv.height, w = el && (el.videoWidth || el.naturalWidth), h = el && (el.videoHeight || el.naturalHeight);
+  cx.fillStyle = THEMES[theme].bg; cx.fillRect(0, 0, W, H);
   if (w) {
     const put = (s, a) => { cx.globalAlpha = a; cx.drawImage(el, (W - w*s)/2, (H - h*s)/2, w*s, h*s); cx.globalAlpha = 1; };
     put(Math.max(W/w, H/h) * 1.1, .35); put(Math.min(W/w, H/h) * (el.videoWidth ? 1 : 1 + .06 * p), 1);
@@ -89,16 +156,39 @@ function draw(el, p, t, dur, caption) {
     cx.globalCompositeOperation = look === 'bw' ? 'saturation' : 'soft-light';
     cx.fillStyle = { bw: '#888', warm: '#ff8a1e', frost: '#4aa8ff' }[look]; cx.fillRect(0, 0, W, H); cx.globalCompositeOperation = 'source-over';
   }
-  if ($('snow').checked) { cx.fillStyle = '#fffd'; for (const [x, y, r, v] of flakes) { cx.beginPath(); cx.arc((x + Math.sin(t + y*9) * .02) * W, ((y + t*v) % 1) * H, r, 0, 7); cx.fill(); } }
-  if (caption) {
-    const fs = Math.min(W, H) * .1; cx.font = `700 ${fs}px 'Mountains of Christmas', cursive`; cx.textAlign = 'center';
-    const lines = ['']; for (const word of caption.split(' ')) { const test = (lines.at(-1) + ' ' + word).trim(); if (cx.measureText(test).width > W * .85 && lines.at(-1)) lines.push(word); else lines[lines.length-1] = test; }
-    cx.lineWidth = fs * .15; cx.strokeStyle = '#4a0712'; cx.lineJoin = 'round'; cx.fillStyle = '#FFD700';
-    lines.forEach((l, i) => { const y = H * .82 - (lines.length - 1 - i) * fs * 1.15; cx.strokeText(l, W/2, y, W*.9); cx.fillText(l, W/2, y, W*.9); });
-  }
-  if ($('frame').checked) { cx.strokeStyle = '#d9b23c'; cx.lineWidth = W * .015; cx.strokeRect(W*.025, W*.025, W*.95, H - W*.05); }
-  if ($('fade').checked) { const a = 1 - Math.min(1, t / .4, (dur - t) / .4); if (a > 0) { cx.fillStyle = `rgba(0,0,0,${a})`; cx.fillRect(0, 0, W, H); } }
+  decorate(cx, W, H, t, caption, theme, $('frame').checked);
+  if ($('fade').checked && dur) { const a = 1 - Math.min(1, t / .4, (dur - t) / .4); if (a > 0) { cx.fillStyle = `rgba(0,0,0,${a})`; cx.fillRect(0, 0, W, H); } }
 }
+// Still picture shown while editing
+function idle() { if (!busy) draw(items[0]?.el, 0, 1, 0, $('title').value); }
+function swatches() {
+  for (const b of $('themes').children) {
+    const c = b.firstChild.getContext('2d'), key = b.dataset.key;
+    c.fillStyle = THEMES[key].bg; c.fillRect(0, 0, 120, 150);
+    frameArt(c, 120, 150, 1, key);
+    c.font = "700 30px 'Mountains of Christmas', cursive"; c.textAlign = 'center'; c.fillStyle = THEMES[key].text; c.fillText('Joy', 60, key === 'card' ? 144 : 85);
+    b.ariaPressed = key === theme;
+  }
+}
+for (const key in THEMES) {
+  const b = document.createElement('button'), c = document.createElement('canvas');
+  b.type = 'button'; b.dataset.key = key; c.width = 120; c.height = 150;
+  b.append(c, THEMES[key].name); b.onclick = () => { theme = key; swatches(); idle(); }; $('themes').append(b);
+}
+for (const s of STICKERS) {
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = s; b.ariaPressed = false;
+  b.onclick = () => { sticker = sticker === s ? null : s; for (const x of $('stickers').children) x.ariaPressed = x.textContent === sticker; };
+  $('stickers').append(b);
+}
+cv.onclick = e => {
+  if (busy || !sticker) return;
+  const r = cv.getBoundingClientRect();
+  placed.push({ s: sticker, x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }); idle();
+};
+$('undo').onclick = () => { placed.pop(); idle(); };
+$('clear').onclick = () => { placed = []; idle(); };
+for (const id of ['title', 'look', 'fall', 'frame']) $(id).addEventListener('input', () => idle());
+$('shape').onchange = $('res').onchange = () => { if (!busy) { size(); idle(); } };
 const lengthOf = it => it.video ? (isFinite(it.el.duration) ? it.el.duration : 10) : +$('secs').value;
 
 async function run(record) {
@@ -111,9 +201,10 @@ async function run(record) {
     if ($('clipSound').checked) outs.forEach(o => it.node.connect(o));
     it.el.play().then(() => it.el.pause()).catch(() => {});
   }
-  const controls = document.querySelectorAll('input,select,#preview,#make,#play,li button');
+  const controls = document.querySelectorAll('main input, main select, main button:not(#stop)');
   controls.forEach(c => c.disabled = true);
-  $('stop').hidden = false; $('bar').hidden = false; $('result').hidden = true;
+  $('stop').hidden = false; $('bar').hidden = false; $('result').hidden = true; $('again').hidden = true; $('out').pause();
+  cv.scrollIntoView({ block: 'center', behavior: 'smooth' });
   let gain, rec, lock, chunks = [];
   try {
     await document.fonts.load("700 40px 'Mountains of Christmas'").catch(() => {});
@@ -157,21 +248,63 @@ async function run(record) {
   }
   gain?.disconnect(); items.forEach(i => i.video && i.el.pause()); lock?.release();
   controls.forEach(c => c.disabled = false); $('stop').hidden = $('bar').hidden = true; busy = false;
+  idle();
 }
 function finish(blob) {
+  if (!blob.size) throw new Error('empty recording');
   const name = `christmas-video-${Date.now()}.${blob.type.includes('mp4') ? 'mp4' : 'webm'}`;
   file = new File([blob], name, { type: blob.type.split(';')[0] });
-  URL.revokeObjectURL($('out').src);
-  $('out').src = $('dl').href = URL.createObjectURL(blob); $('dl').download = name;
-  $('result').hidden = false; $('share').hidden = !navigator.canShare?.({ files: [file] });
-  $('dl').click();
+  if ($('dl').href) URL.revokeObjectURL($('dl').href);
+  $('out').src = $('dl').href = URL.createObjectURL(file); $('dl').download = name;
+  $('share').hidden = !navigator.canShare?.({ files: [file] });
+  $('pick').hidden = !window.showSaveFilePicker;
+  draw(items[0].el, 0, 1, 0, $('title').value); $('out').poster = cv.toDataURL('image/jpeg', .8);
+  if ($('share').hidden) $('saveHelp').textContent = 'Saved videos go to your Downloads folder. If nothing happens, open this page in Chrome and make the video again.';
+  openResult();
+  if (!inApp) $('dl').click(); // try to save straight away
 }
-function stopPlay() { playing?.disconnect(); playing = null; $('play').textContent = 'Play carol'; }
-$('play').onclick = () => { if (playing) return stopPlay(); playing = music(60, [audioCtx().destination]); $('play').textContent = 'Stop carol'; };
+function openResult() { $('result').hidden = false; $('again').hidden = true; $('dl').focus(); }
+$('close').onclick = () => { $('result').hidden = true; $('again').hidden = false; $('out').pause(); };
+$('again').onclick = openResult;
+$('pick').onclick = async () => {
+  try {
+    const handle = await showSaveFilePicker({ suggestedName: file.name });
+    const w = await handle.createWritable(); await w.write(file); await w.close();
+    $('saveHelp').textContent = 'Saved.';
+  } catch (e) { if (e.name !== 'AbortError') $('saveHelp').textContent = 'That did not work here. Try Save video or Share or send.'; }
+};
+function stopPlay() { playing?.disconnect(); playing = null; $('play').textContent = 'Play music'; }
+$('play').onclick = () => { if (playing) return stopPlay(); playing = music(60, [audioCtx().destination]); $('play').textContent = 'Stop music'; };
 $('song').onchange = stopPlay;
+$('ownFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  stopPlay();
+  try {
+    if (f.size > 30e6) throw new Error('too big');
+    ownSong = await audioCtx().decodeAudioData(await f.arrayBuffer());
+    $('song').querySelector('[value=own]')?.remove();
+    $('song').add(new Option(`My song: ${f.name}`, 'own', true, true));
+    status('Your song is ready.');
+  } catch { status('That song can’t be used. Try an MP3 or M4A under 30 MB.'); }
+};
 $('vol').oninput = () => { if (playing) playing.gain.value = $('vol').value; };
 $('preview').onclick = () => run(false);
 $('make').onclick = () => run(true);
 $('stop').onclick = () => cancel = true;
-$('share').onclick = () => navigator.share({ files: [file] }).catch(() => {});
-render();
+$('share').onclick = () => navigator.share({ files: [file] }).catch(e => { if (e.name !== 'AbortError') $('saveHelp').textContent = 'Sharing did not work here. Try Save video.'; });
+
+// Warn early where downloads tend to fail silently
+const inApp = /; wv\)|FBAN|FBAV|FB_IAB|Instagram|Snapchat|TikTok|musical_ly|Line\//i.test(navigator.userAgent);
+const local = ['file:', 'content:'].includes(location.protocol);
+if (inApp || local) {
+  $('warn').hidden = false;
+  $('warnText').textContent = local ? 'This page was opened as a file, so saving may not work. Put it online first (see README).' : 'This app’s browser may not save videos. Open this page in Chrome before you start.';
+  if (inApp && /Android/.test(navigator.userAgent) && !local) { $('openChrome').hidden = false; $('openChrome').href = `intent://${location.host}${location.pathname}${location.search}#Intent;scheme=https;package=com.android.chrome;end`; }
+  $('copy').hidden = local;
+}
+$('copy').onclick = () => navigator.clipboard.writeText(location.href).then(() => $('copy').textContent = 'Link copied', () => $('copy').textContent = location.href);
+
+const now = new Date(), days = Math.round((new Date(now.getFullYear(), 11, 25) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+$('countdown').textContent = days === 0 ? 'Merry Christmas!' : days === 1 ? 'Christmas is tomorrow!' : days > 1 ? `${days} days until Christmas` : '';
+size(); render(); swatches();
+document.fonts.load("700 40px 'Mountains of Christmas'").then(() => { swatches(); idle(); }).catch(() => {});

@@ -1,39 +1,68 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Christmas Video Maker</title>
-<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css"></head><body>
+<div id="warn" role="alert" hidden><p id="warnText"></p><div class="row"><a id="openChrome" class="btn" hidden>Open in Chrome</a><button id="copy" type="button">Copy link</button></div></div>
 <div id="sky" aria-hidden="true"></div>
-<header><div id="lights" aria-hidden="true"></div><h1>Christmas Video Maker</h1>
-<p>Turn your photos and clips into a musical Christmas greeting. Everything stays on your device.</p></header>
+<header>
+ <div id="lights" aria-hidden="true"></div>
+ <h1>Christmas Video Maker</h1>
+ <p>Turn your photos and clips into a musical greeting. Everything stays on your phone.</p>
+ <p id="countdown"></p>
+ <svg class="village" viewBox="0 0 400 90" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <path fill="#0B6E4F" d="M20 75l18-48 18 48zM48 78l14-38 14 38zM330 75l20-55 20 55zM362 80l14-36 14 36z"/>
+  <path fill="#7a1f33" d="M105 78V52h40v26zM240 78V46h48v32z"/>
+  <path fill="#fff" d="M100 54l25-22 25 22zM233 48l31-26 31 26z"/>
+  <path fill="#FFD700" d="M113 60h9v9h-9zM130 60h9v9h-9zM250 56h10v10h-10zM270 56h10v10h-10z"/>
+  <path fill="#dce8fb" d="M0 90V74q70-14 140 0t130-2q70-12 130 2v16z"/>
+ </svg>
+</header>
 <main>
 <section>
- <h2>Your photos and videos</h2>
- <label class="drop" id="drop">Tap to choose files, or drop them here<input id="files" type="file" accept="image/*,video/*" multiple></label>
+ <h2>1. Add photos and videos</h2>
+ <label class="drop" id="drop">Tap to choose files<input id="files" type="file" accept="image/*,video/*" multiple></label>
  <ul id="list"></ul>
- <h2>Music</h2>
- <div class="row"><select id="song" aria-label="Carol"></select><button id="play" type="button">Play carol</button></div>
+ <h2>2. Pick a template</h2>
+ <div id="themes"></div>
+ <h2>3. Add stickers</h2>
+ <p class="hint">Choose one, then tap the preview to place it.</p>
+ <div id="stickers"></div>
+ <div class="row"><button id="undo" type="button">Undo sticker</button><button id="clear" type="button">Remove all</button></div>
+ <h2>4. Choose music</h2>
+ <div class="row"><select id="song" aria-label="Music"></select><button id="play" type="button">Play music</button></div>
+ <label class="own">Or use your own song (only one you have permission to use)<input id="ownFile" type="file" accept="audio/*"></label>
  <label>Volume <input id="vol" type="range" min="0" max="1" step="0.05" value="0.7"></label>
  <label class="check"><input id="clipSound" type="checkbox" checked> Keep sound from my video clips</label>
- <h2>Style</h2>
+ <h2>5. Words and settings</h2>
  <label>Opening greeting <input id="title" maxlength="60" value="Merry Christmas!"></label>
  <label>Closing message <input id="ending" maxlength="80" value="With love from our family"></label>
  <div class="grid">
-  <label>Shape<select id="shape"><option value="v">Vertical (WhatsApp, TikTok)</option><option value="h">Wide (YouTube, TV)</option></select></label>
+  <label>Shape<select id="shape"><option value="v">Vertical (status, TikTok)</option><option value="h">Wide (YouTube, TV)</option></select></label>
   <label>Seconds per photo<select id="secs"><option>2</option><option selected>3</option><option>5</option><option>8</option></select></label>
-  <label>Look<select id="look"><option value="">Natural</option><option value="warm">Warm fireside</option><option value="frost">Frosty</option><option value="bw">Black and white</option></select></label>
+  <label>Falling<select id="fall"><option value="snow">Snow</option><option value="stars">Stars</option><option value="hearts">Hearts</option><option value="">Nothing</option></select></label>
+  <label>Colour look<select id="look"><option value="">Natural</option><option value="warm">Warm fireside</option><option value="frost">Frosty</option><option value="bw">Black and white</option></select></label>
   <label>Quality<select id="res"><option value="1">720p</option><option value="0.6667">480p (older phones)</option></select></label>
  </div>
- <label class="check"><input id="snow" type="checkbox" checked> Falling snow</label>
  <label class="check"><input id="fade" type="checkbox" checked> Fade between clips</label>
- <label class="check"><input id="frame" type="checkbox" checked> Gold frame</label>
+ <label class="check"><input id="frame" type="checkbox" checked> Template frame</label>
 </section>
 <section class="stage">
- <canvas id="cv" width="720" height="1280"></canvas>
- <div class="row"><button id="preview" type="button">Preview</button><button id="make" type="button" class="main">Make video</button><button id="stop" type="button" hidden>Cancel</button></div>
+ <canvas id="cv" width="720" height="1280" aria-label="Video preview"></canvas>
+ <div class="row"><button id="preview" type="button">Preview</button><button id="make" type="button" class="main">Make video</button></div>
+ <button id="stop" type="button" hidden>Cancel</button>
  <progress id="bar" max="1" value="0" hidden></progress>
  <p id="status" role="status">Add at least one photo or video to begin.</p>
- <div id="result" hidden><video id="out" controls playsinline></video><div class="row"><a id="dl" class="btn">Download video</a><button id="share" type="button">Share</button></div></div>
+ <button id="again" type="button" class="main" hidden>Save my video</button>
 </section>
 </main>
+<div id="result" role="dialog" aria-modal="true" aria-labelledby="ready" hidden><div class="card">
+ <h2 id="ready">Your video is ready</h2>
+ <video id="out" controls playsinline></video>
+ <a id="dl" class="btn">Save video</a>
+ <button id="share" type="button">Share or send</button>
+ <button id="pick" type="button" hidden>Choose where to save</button>
+ <p class="hint" id="saveHelp">Saved videos go to your Downloads folder. If nothing happens, use Share or send and pick Drive or Files.</p>
+ <button id="close" type="button" class="quiet">Back to editing</button>
+</div></div>
 <script src="app.js"></script></body></html>

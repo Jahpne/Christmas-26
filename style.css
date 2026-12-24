@@ -1,26 +1,40 @@
-:root{--night:#08261d;--pine:#0B6E4F;--berry:#C41E3A;--gold:#FFD700;--snow:#f7fbff}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:linear-gradient(#061a2b,var(--night) 60%) fixed;color:var(--snow);font:16px/1.5 Nunito,system-ui,sans-serif}
-header{text-align:center;padding:44px 16px 8px;position:relative}
-h1,h2{font-family:'Mountains of Christmas',Georgia,cursive;color:var(--gold);margin:.4em 0}h1{font-size:clamp(2.2rem,8vw,4rem);line-height:1.1}
-#lights{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-around;border-top:2px solid #456}
+:root{color-scheme:light;--card:#fff;--ink:#14213d;--field:#f1f5fd;--line:#b9c6e0;--berry:#C41E3A;--pine:#0B6E4F;--gold:#FFD700;--head:#C41E3A}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--card:#152149;--ink:#eef3ff;--field:#0d1634;--line:#3a4a80;--head:#FFD700}}
+html{background:#1b2f6b}*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:linear-gradient(#050a1f,#1b2f6b);min-height:100vh;color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif}
+header{text-align:center;padding:40px 16px 0;color:#eef3ff;position:relative}
+h1,h2{font-family:'Mountains of Christmas',Georgia,cursive;line-height:1.15}
+h1{font-size:clamp(2.6rem,11vw,4.6rem);color:#FFD700;margin:.2em 0;text-shadow:0 4px 0 #7a1f33}
+h2{color:var(--head);margin:22px 0 8px;font-size:1.6rem}
+#countdown{font-weight:800;color:#FFD700;margin:4px 0}
+.village{display:block;width:calc(100% + 32px);height:110px;margin:0 -16px}
+#lights{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-around;border-top:2px solid #567}
 #lights i{width:11px;height:17px;border-radius:50%;background:currentColor;box-shadow:0 0 12px currentColor;animation:tw 1.6s infinite alternate}
-main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px;max-width:1040px;margin:auto;padding:16px 16px 180px;position:relative;z-index:1}
-section{background:#0d3b2ce8;border:2px solid var(--pine);border-radius:18px;padding:18px}
-label{display:block;margin:8px 0}.check input{width:auto}
-input,select{width:100%;font:inherit;padding:8px;border-radius:8px;border:1px solid #9bb;background:var(--snow);color:#123}
-input[type=range]{padding:0;accent-color:var(--gold)}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start;gap:20px;max-width:1040px;margin:auto;padding:12px 12px 60px;position:relative;z-index:1}
+section,.card{background:var(--card);border-radius:22px;padding:16px;box-shadow:0 8px 0 #0004}
+section h2:first-child{margin-top:0}label{display:block;margin:8px 0}.check input{width:auto}
+input,select{width:100%;font:inherit;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--ink)}
+input[type=range]{padding:0;accent-color:var(--berry)}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.row>*{flex:1}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
-button,.btn{font:700 1rem Nunito,system-ui,sans-serif;padding:11px 16px;border-radius:99px;border:0;background:var(--pine);color:#fff;cursor:pointer;text-align:center;text-decoration:none}
+button,.btn{display:inline-block;font:800 1rem Nunito,system-ui,sans-serif;padding:12px 16px;border-radius:99px;border:0;background:var(--pine);color:#fff;cursor:pointer;text-align:center;text-decoration:none}
 .main,.btn{background:var(--berry)}button:disabled{opacity:.45;cursor:not-allowed}
-:focus-visible{outline:3px solid var(--gold)}
-.drop{border:2px dashed var(--gold);border-radius:12px;padding:22px;text-align:center;cursor:pointer}.drop input{position:absolute;opacity:0;width:1px}
-ul{list-style:none;padding:0}li{display:flex;align-items:center;gap:8px;margin:6px 0}li>img,li>video{width:56px;height:56px;object-fit:cover;border-radius:8px}li span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}li button{padding:5px 11px}
-.stage{text-align:center}canvas,#out{max-width:100%;max-height:70vh;border-radius:12px;background:#000}progress{width:100%;accent-color:var(--gold)}
+:focus-visible{outline:3px solid #f5a623}
+.drop{border:3px dashed var(--berry);border-radius:16px;padding:24px;text-align:center;cursor:pointer;font-weight:800}.drop input{position:absolute;opacity:0;width:1px}
+ul{list-style:none;padding:0;margin:0}li{display:flex;align-items:center;gap:8px;margin:6px 0}li>img,li>video{width:52px;height:52px;object-fit:cover;border-radius:8px}li span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}li button{padding:5px 11px}
+#themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+#themes button{background:var(--field);color:var(--ink);border:3px solid transparent;border-radius:14px;padding:5px;font-size:.85rem}
+#themes canvas{display:block;width:100%;border-radius:8px}
+#themes [aria-pressed=true],#stickers [aria-pressed=true]{border-color:#f5a623}
+#stickers{display:flex;flex-wrap:wrap;gap:6px}#stickers button{background:var(--field);border:3px solid transparent;border-radius:12px;font-size:1.5rem;padding:4px 8px}
+.hint{font-size:.9rem;opacity:.85;margin:6px 0}
+.stage{text-align:center}#cv,#out{max-width:100%;border-radius:14px;background:#000}#cv{max-height:70vh;cursor:pointer}progress{width:100%;accent-color:var(--berry)}
+#result{position:fixed;inset:0;z-index:5;background:#050a1fee;overflow:auto;display:flex;padding:16px}
+#result .card{margin:auto;width:min(100%,420px);text-align:center;display:flex;flex-direction:column;gap:10px}
+#out{max-height:46vh;align-self:center}.quiet{background:none;color:var(--ink);text-decoration:underline}
+#warn{background:#FFD700;color:#201800;padding:12px 16px;position:relative;z-index:2;font-weight:800}#warn p{margin:0}
 #sky{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 #sky i{position:absolute;top:-10px;border-radius:50%;background:#fff;animation:fall linear infinite}
-#sky b{position:absolute;color:var(--gold);animation:tw 2s infinite alternate}
-#sky .tree{position:absolute;bottom:0;width:130px;height:170px;background:var(--pine);clip-path:polygon(50% 0,75% 33%,63% 33%,88% 66%,72% 66%,100% 100%,0 100%,28% 66%,12% 66%,37% 33%,25% 33%)}
+#sky b{position:absolute;color:#FFD700;animation:tw 2s infinite alternate}
 @keyframes fall{to{transform:translate(40px,105vh)}}@keyframes tw{from{opacity:.25}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){#sky i{display:none}*{animation:none!important}}
