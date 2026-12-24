@@ -1,0 +1,26 @@
+:root{--night:#08261d;--pine:#0B6E4F;--berry:#C41E3A;--gold:#FFD700;--snow:#f7fbff}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:linear-gradient(#061a2b,var(--night) 60%) fixed;color:var(--snow);font:16px/1.5 Nunito,system-ui,sans-serif}
+header{text-align:center;padding:44px 16px 8px;position:relative}
+h1,h2{font-family:'Mountains of Christmas',Georgia,cursive;color:var(--gold);margin:.4em 0}h1{font-size:clamp(2.2rem,8vw,4rem);line-height:1.1}
+#lights{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-around;border-top:2px solid #456}
+#lights i{width:11px;height:17px;border-radius:50%;background:currentColor;box-shadow:0 0 12px currentColor;animation:tw 1.6s infinite alternate}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px;max-width:1040px;margin:auto;padding:16px 16px 180px;position:relative;z-index:1}
+section{background:#0d3b2ce8;border:2px solid var(--pine);border-radius:18px;padding:18px}
+label{display:block;margin:8px 0}.check input{width:auto}
+input,select{width:100%;font:inherit;padding:8px;border-radius:8px;border:1px solid #9bb;background:var(--snow);color:#123}
+input[type=range]{padding:0;accent-color:var(--gold)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.row>*{flex:1}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+button,.btn{font:700 1rem Nunito,system-ui,sans-serif;padding:11px 16px;border-radius:99px;border:0;background:var(--pine);color:#fff;cursor:pointer;text-align:center;text-decoration:none}
+.main,.btn{background:var(--berry)}button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--gold)}
+.drop{border:2px dashed var(--gold);border-radius:12px;padding:22px;text-align:center;cursor:pointer}.drop input{position:absolute;opacity:0;width:1px}
+ul{list-style:none;padding:0}li{display:flex;align-items:center;gap:8px;margin:6px 0}li>img,li>video{width:56px;height:56px;object-fit:cover;border-radius:8px}li span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}li button{padding:5px 11px}
+.stage{text-align:center}canvas,#out{max-width:100%;max-height:70vh;border-radius:12px;background:#000}progress{width:100%;accent-color:var(--gold)}
+#sky{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#sky i{position:absolute;top:-10px;border-radius:50%;background:#fff;animation:fall linear infinite}
+#sky b{position:absolute;color:var(--gold);animation:tw 2s infinite alternate}
+#sky .tree{position:absolute;bottom:0;width:130px;height:170px;background:var(--pine);clip-path:polygon(50% 0,75% 33%,63% 33%,88% 66%,72% 66%,100% 100%,0 100%,28% 66%,12% 66%,37% 33%,25% 33%)}
+@keyframes fall{to{transform:translate(40px,105vh)}}@keyframes tw{from{opacity:.25}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#sky i{display:none}*{animation:none!important}}
