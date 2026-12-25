@@ -20,7 +20,7 @@ input[type=range]{padding:0;accent-color:var(--berry)}
 button,.btn{display:inline-block;font:800 1rem Nunito,system-ui,sans-serif;padding:12px 16px;border-radius:99px;border:0;background:var(--pine);color:#fff;cursor:pointer;text-align:center;text-decoration:none}
 .main,.btn{background:var(--berry)}button:disabled{opacity:.45;cursor:not-allowed}
 :focus-visible{outline:3px solid #f5a623}
-.drop{border:3px dashed var(--berry);border-radius:16px;padding:24px;text-align:center;cursor:pointer;font-weight:800}.drop input{position:absolute;opacity:0;width:1px}
+.drop{border:3px dashed var(--berry);border-radius:16px;padding:24px;text-align:center;cursor:pointer;font-weight:800}.drop input{position:absolute;opacity:0;width:1px}.drop small{display:block;font-weight:400;font-size:.88rem;opacity:.85;margin-top:6px}
 ul{list-style:none;padding:0;margin:0}li{display:flex;align-items:center;gap:8px;margin:6px 0}li>img,li>video{width:52px;height:52px;object-fit:cover;border-radius:8px}li span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}li button{padding:5px 11px}
 #themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
 #themes button{background:var(--field);color:var(--ink);border:3px solid transparent;border-radius:14px;padding:5px;font-size:.85rem}
