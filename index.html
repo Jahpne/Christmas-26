@@ -1,6 +1,11 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Christmas Video Maker</title>
+<meta name="description" content="Turn your photos and clips into a musical Christmas greeting video, right on your phone. Nothing is uploaded.">
+<meta name="theme-color" content="#050a1f">
+<meta property="og:title" content="Christmas Video Maker">
+<meta property="og:description" content="Turn your photos and clips into a musical Christmas greeting video, right on your phone.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css"></head><body>
 <div id="warn" role="alert" hidden><p id="warnText"></p><div class="row"><a id="openChrome" class="btn" hidden>Open in Chrome</a><button id="copy" type="button">Copy link</button></div></div>
@@ -28,6 +33,7 @@
  <h2>3. Add stickers</h2>
  <p class="hint">Choose one, then tap the preview to place it.</p>
  <div id="stickers"></div>
+ <label>Sticker size<select id="stickerSize"><option value="0.09">Small</option><option value="0.15" selected>Medium</option><option value="0.24">Large</option></select></label>
  <div class="row"><button id="undo" type="button">Undo sticker</button><button id="clear" type="button">Remove all</button></div>
  <h2>4. Choose music</h2>
  <div class="row"><select id="song" aria-label="Music"></select><button id="play" type="button">Play music</button></div>

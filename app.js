@@ -53,7 +53,18 @@ function add(files) {
     const url = URL.createObjectURL(f), el = document.createElement(video ? 'video' : 'img');
     const item = { el, url, video, name: f.name, size: f.size };
     el.onerror = () => { remove(item); status(`${f.name} can’t be opened in this browser. Try a JPG, PNG or MP4.`); };
-    if (video) { el.playsInline = true; el.preload = 'auto'; }
+    if (video) {
+      el.playsInline = true; el.preload = 'auto';
+      // Some clips (often WebM) report an unknown length until the browser seeks to the end
+      el.addEventListener('loadedmetadata', () => {
+        if (el.duration !== Infinity) return;
+        el.addEventListener('durationchange', function known() {
+          if (!isFinite(el.duration)) return;
+          el.removeEventListener('durationchange', known); el.currentTime = 0; render();
+        });
+        el.currentTime = 1e9;
+      }, { once: true });
+    }
     el.addEventListener(video ? 'loadeddata' : 'load', () => idle());
     el.src = url; items.push(item);
   }
@@ -131,8 +142,8 @@ function decorate(c, W, H, t, caption, key, framed) {
     c.restore();
   }
   if (framed) frameArt(c, W, H, t, key);
-  c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `${u * .15}px serif`; c.fillStyle = '#000';
-  for (const p of placed) c.fillText(p.s, p.x * W, p.y * H);
+  c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#000';
+  for (const p of placed) { c.font = `${u * (p.z || .15)}px serif`; c.fillText(p.s, p.x * W, p.y * H); }
   c.restore();
   if (caption) {
     const card = framed && key === 'card', fs = u * (card ? .075 : .1);
@@ -183,7 +194,7 @@ for (const s of STICKERS) {
 cv.onclick = e => {
   if (busy || !sticker) return;
   const r = cv.getBoundingClientRect();
-  placed.push({ s: sticker, x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }); idle();
+  placed.push({ s: sticker, z: +$('stickerSize').value, x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }); idle();
 };
 $('undo').onclick = () => { placed.pop(); idle(); };
 $('clear').onclick = () => { placed = []; idle(); };
@@ -204,7 +215,8 @@ async function run(record) {
   const controls = document.querySelectorAll('main input, main select, main button:not(#stop)');
   controls.forEach(c => c.disabled = true);
   $('stop').hidden = false; $('bar').hidden = false; $('result').hidden = true; $('again').hidden = true; $('out').pause();
-  cv.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  // Keep the Cancel button and progress bar on screen, not just the preview
+  $('status').scrollIntoView({ block: 'end', behavior: 'smooth' });
   let gain, rec, lock, chunks = [];
   try {
     await document.fonts.load("700 40px 'Mountains of Christmas'").catch(() => {});
@@ -304,7 +316,31 @@ if (inApp || local) {
 }
 $('copy').onclick = () => navigator.clipboard.writeText(location.href).then(() => $('copy').textContent = 'Link copied', () => $('copy').textContent = location.href);
 
-const now = new Date(), days = Math.round((new Date(now.getFullYear(), 11, 25) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
-$('countdown').textContent = days === 0 ? 'Merry Christmas!' : days === 1 ? 'Christmas is tomorrow!' : days > 1 ? `${days} days until Christmas` : '';
+// Countdown, rolling on to next year's Christmas after the 25th
+const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+let xmas = new Date(now.getFullYear(), 11, 25); if (today > xmas) xmas = new Date(now.getFullYear() + 1, 11, 25);
+const days = Math.round((xmas - today) / 864e5);
+$('countdown').textContent = days === 0 ? 'Merry Christmas!' : days === 1 ? 'Christmas is tomorrow!' : `${days} days until Christmas`;
+
+// Remember words and settings between visits (photos and songs are never stored)
+const KEEP = ['title', 'ending', 'shape', 'secs', 'fall', 'look', 'res', 'vol', 'stickerSize', 'song', 'fade', 'frame', 'clipSound'];
+const STORE = 'christmas-video-maker';
+function saveSettings() {
+  const s = { theme };
+  for (const id of KEEP) { const el = $(id); s[id] = el.type === 'checkbox' ? el.checked : el.value; }
+  if (s.song === 'own') delete s.song;
+  try { localStorage.setItem(STORE, JSON.stringify(s)); } catch {}
+}
+try {
+  const s = JSON.parse(localStorage.getItem(STORE)) || {};
+  for (const id of KEEP) {
+    const el = $(id); if (!(id in s)) continue;
+    if (el.type === 'checkbox') el.checked = !!s[id];
+    else if (el.tagName !== 'SELECT' || [...el.options].some(o => o.value === s[id])) el.value = s[id];
+  }
+  if (s.theme in THEMES) theme = s.theme;
+} catch {}
+for (const id of KEEP) { $(id).addEventListener('change', saveSettings); $(id).addEventListener('input', saveSettings); }
+$('themes').addEventListener('click', saveSettings);
 size(); render(); swatches();
 document.fonts.load("700 40px 'Mountains of Christmas'").then(() => { swatches(); idle(); }).catch(() => {});
